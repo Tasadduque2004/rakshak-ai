@@ -1,0 +1,95 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rakshak AI — Emergency SOS, Ambulance & Police Safety</title>
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #0b0f17; color: #f1f5f9; }
+    .wrap { max-width: 920px; margin: auto; padding: 28px 18px; }
+    .badge { display: inline-block; background: #7f1d1d; color: #fecaca; padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+    h1 { font-size: 2.5rem; margin: 14px 0 8px; }
+    .sub { color: #94a3b8; font-size: 1.1rem; line-height: 1.5; }
+    .btn { display: inline-block; margin-top: 20px; background: #ef4444; color: #fff; padding: 14px 26px; border-radius: 10px; text-decoration: none; font-weight: 700; }
+    .btn-sec { background: #1e293b; margin-left: 10px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 34px; }
+    .card { background: #131b2b; border: 1px solid #1e293b; border-radius: 14px; padding: 18px; }
+    .card h3 { margin-top: 0; color: #f87171; }
+    #tracker { display: none; background: #1f0d12; border: 2px solid #ef4444; border-radius: 16px; padding: 22px; margin-bottom: 28px; }
+    .pulse { color: #4ade80; font-weight: 700; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div id="tracker">
+    <span class="badge">LIVE SOS TRACKER</span>
+    <h2 id="t-name">Loading patient details...</h2>
+    <p id="t-info" class="sub"></p>
+    <p class="pulse" id="t-status">Auto-refreshing every 5 seconds...</p>
+    <a id="t-map" class="btn" target="_blank" href="#">Open Live GPS in Google Maps</a>
+  </div>
+
+  <span class="badge">INDIA'S AI EMERGENCY &amp; SAFETY COMPANION</span>
+  <h1>Rakshak AI</h1>
+  <p class="sub">10-Second Auto SOS, Ambulance (108) &amp; National ERSS (112) Trigger, Nearest Police Station &amp; Crime Branch Locator, AI First-Aid Guide, aur Firebase Cloud Auto-Backup.</p>
+
+  <div>
+    <a id="apk-btn" class="btn" href="https://github.com/Tasadduque2004/rakshak-ai/releases/latest">Download Latest APK</a>
+    <a class="btn btn-sec" href="https://github.com/Tasadduque2004/rakshak-ai">GitHub Repo</a>
+  </div>
+  <p id="apk-ver" class="sub" style="font-size: 0.9rem; margin-top: 10px;">Checking latest release...</p>
+
+  <div class="grid">
+    <div class="card"><h3>Auto SOS &amp; Crash Sensor</h3><p>Accident ya girne ka impact detect hote hi 10-second countdown ke baad family ko WhatsApp/SMS + Live GPS aur 108/112 dial hota hai.</p></div>
+    <div class="card"><h3>Police &amp; Crime Branch</h3><p>Har area ke nearest Police Stations, Hospitals, 1930 Cyber Fraud helpline aur Zero FIR guide ek click mein.</p></div>
+    <div class="card"><h3>Firebase Cloud Backup</h3><p>Medical ID, Blood Group, aur Emergency Contacts cloud par safe rehte hain—naye phone mein login karte hi auto-restore.</p></div>
+    <div class="card"><h3>In-App Auto Update</h3><p>Naya update aate hi app ke andar Popup aata hai aur GitHub se seedha update install ho jata hai.</p></div>
+  </div>
+</div>
+
+<script>
+  fetch('https://api.github.com/repos/Tasadduque2004/rakshak-ai/releases/latest')
+    .then(r => r.json())
+    .then(d => {
+      if (d.tag_name && d.assets && d.assets.length) {
+        const apk = d.assets.find(a => a.name.endsWith('.apk'));
+        if (apk) {
+          document.getElementById('apk-btn').href = apk.browser_download_url;
+          document.getElementById('apk-ver').innerText = 'Latest Version: ' + d.tag_name + ' (' + apk.name + ')';
+        }
+      } else {
+        document.getElementById('apk-ver').innerText = 'First APK release build ho rahi hai (2-3 min baad refresh karein).';
+      }
+    }).catch(() => {});
+
+  const params = new URLSearchParams(window.location.search);
+  const sosId = params.get('sos');
+  if (sosId && sosId !== 'offline') {
+    document.getElementById('tracker').style.display = 'block';
+    const loadSos = () => {
+      fetch('https://firestore.googleapis.com/v1/projects/rakshak-ai-33161/databases/(default)/documents/sos_sessions/' + encodeURIComponent(sosId))
+        .then(r => r.json())
+        .then(doc => {
+          if (!doc.fields) {
+            document.getElementById('t-name').innerText = 'Session not found or Firestore rules pending.';
+            return;
+          }
+          const f = doc.fields;
+          const name = f.name?.stringValue || 'Rakshak User';
+          const bg = f.bloodGroup?.stringValue || '-';
+          const notes = f.medicalNotes?.stringValue || '-';
+          const bat = f.battery?.integerValue || '?';
+          const trig = f.triggerType?.stringValue || 'SOS';
+          const lat = f.lat?.doubleValue ?? f.lat?.integerValue;
+          const lng = f.lng?.doubleValue ?? f.lng?.integerValue;
+          document.getElementById('t-name').innerText = 'EMERGENCY: ' + name + ' (' + bg + ')';
+          document.getElementById('t-info').innerText = 'Trigger: ' + trig + ' | Battery: ' + bat + '% | Medical: ' + notes;
+          document.getElementById('t-map').href = 'https://maps.google.com/?q=' + lat + ',' + lng;
+        }).catch(() => {});
+    };
+    loadSos();
+    setInterval(loadSos, 5000);
+  }
+</script>
+</body>
+</html>

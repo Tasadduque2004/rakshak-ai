@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "181277180732",
+    "project_id": "rakshak-ai-33161",
+    "storage_bucket": "rakshak-ai-33161.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:181277180732:android:c9823fce457cdaeb889439",
+        "android_client_info": {
+          "package_name": "com.rakshakai.rakshak_ai"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAJO9QsDaP2x4tpAA9WsJBijImpeSvO1pM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
